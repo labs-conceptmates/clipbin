@@ -10,3 +10,4 @@ DerivedData/
 Clipbin-*.zip
 __pycache__/
 Clipbin.xcodeproj/
+shots/raw/

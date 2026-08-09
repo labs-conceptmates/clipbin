@@ -5,7 +5,7 @@
 #
 #   ./record-demo.sh              # stage, record, restore, encode
 #   CALIBRATE=1 ./record-demo.sh  # move the cursor to each target and stop — no recording
-#   NEW_SPACE=0 ./record-demo.sh  # record on the current desktop instead of a fresh one
+#   NEW_SPACE=1 ./record-demo.sh  # also try Mission Control's "+" for a literal new Space
 #
 # Needs: cliclick (brew install cliclick), ffmpeg, and two one-time approvals in
 # System Settings → Privacy & Security — Screen Recording and Accessibility, both for the terminal
@@ -37,6 +37,13 @@ need() { command -v "$1" >/dev/null || { echo "missing $1 — $2" >&2; exit 1; }
 need cliclick "brew install cliclick"
 need ffmpeg "brew install ffmpeg"
 now() { perl -MTime::HiRes=time -e 'printf "%.2f", time'; }
+# cliclick's `kd:ctrl,shift kp:space` does not trigger Clipbin's Carbon hotkey — verified, it opens
+# nothing — while a System Events key code does. cliclick stays for the mouse, where it is better.
+key() { osascript -e "tell application \"System Events\" to key code $1 using {control down, shift down}"; }
+# ⌘C has the same problem as the hotkey: driven through cliclick the copy never lands, and the take
+# ends up showing an empty history. Verified by an earlier run that recorded exactly that.
+cmd() { osascript -e "tell application \"System Events\" to keystroke \"$1\" using command down"; }
+plain() { osascript -e "tell application \"System Events\" to key code $1"; }
 mark() { printf '%s\t%s\n' "$(echo "$(now) - $START" | bc)" "$1" >> "$MARKERS"; }
 
 # ── Staging. Everything here is undone by restore(), including the Clipbin data: the Vault is real
@@ -44,6 +51,9 @@ mark() { printf '%s\t%s\n' "$(echo "$(now) - $START" | bc)" "$1" >> "$MARKERS"; 
 DESKTOP_WAS=$(defaults read com.apple.finder CreateDesktop 2>/dev/null || echo 1)
 STASH=""
 restore() {
+  for n in $(echo "${HIDDEN:-}" | tr ',' '\n' | sed 's/^ *//'); do
+    [ -n "$n" ] && osascript -e "tell application \"System Events\" to set visible of process \"$n\" to true" 2>/dev/null || true
+  done
   # Every line here must be non-fatal: this is a trap under `set -e`, and a false test would
   # abort the restore before the Vault gets moved back.
   if [ -n "${SERVER:-}" ]; then kill "$SERVER" 2>/dev/null || true; fi
@@ -70,12 +80,22 @@ if [ -z "${CALIBRATE:-}" ]; then
     rm -rf "$STASH"; mv "$APPSUP" "$STASH"    # a demo with someone's real clipboard in it is a leak
   fi
   printf '' | pbcopy                           # and the live pasteboard is part of that
+  # Hiding every other app is what actually produces the clean desktop, and it is the reliable
+  # half: clicking Mission Control's "+" for a literal new Space depends on a hover target whose
+  # position moves. Anything left on screen is also a privacy leak waiting to be recorded.
+  HIDDEN=$(osascript -e 'tell application "System Events" to get name of every process whose visible is true and name is not "Finder"')
+  for n in $(echo "$HIDDEN" | tr ',' '\n' | sed 's/^ *//'); do
+    osascript -e "tell application \"System Events\" to set visible of process \"$n\" to false" 2>/dev/null || true
+  done
+  osascript -e 'tell application "System Settings" to quit' 2>/dev/null || true
+  osascript -e 'tell application "Finder" to close every window' 2>/dev/null || true
+  sleep 1.5
 fi
 
 # A brand-new Space, so nothing from the current desktop is in frame. Done before the recorder
 # starts, so a missed click costs a retry rather than a ruined take. The "+" only appears once the
 # pointer is over the Spaces bar, hence the move-then-click.
-if [ "${NEW_SPACE:-1}" = 1 ] && [ -z "${CALIBRATE:-}" ]; then
+if [ "${NEW_SPACE:-0}" = 1 ] && [ -z "${CALIBRATE:-}" ]; then
   read -r SW SH <<<"$(osascript -e 'tell application "Finder" to get bounds of window of desktop' \
                       | awk -F', ' '{print $3, $4}')"
   osascript -e 'tell application "Mission Control" to launch'; sleep 1.2
@@ -99,6 +119,11 @@ open -g Clipbin.app 2>/dev/null || open -g /Applications/Clipbin.app; sleep 2
 read -r ICON_X ICON_Y <<<"$(osascript -e \
   'tell application "System Events" to tell process "Clipbin" to get position of menu bar item 1 of menu bar 1' \
   | awk -F', ' '{print $1, $2}')"
+if [ "$ICON_Y" -lt 0 ]; then
+  echo "the menu bar is hidden — a full-screen app owns the screen, and macOS will not draw" >&2
+  echo "Clipbin's panel over it. Leave full screen, then rerun." >&2
+  exit 1
+fi
 ICON_X=$((ICON_X + 12)); ICON_Y=$((ICON_Y + 11))
 echo "menu-bar icon at $ICON_X,$ICON_Y"
 
@@ -117,14 +142,14 @@ START=$(now)
 sleep 2
 
 cliclick "tc:$TEXT_X,$TEXT_Y"; sleep 0.8          # triple-click selects the paragraph
-mark "⌘ C"; cliclick kd:cmd t:c ku:cmd; sleep 1.6 # …and copy it
+mark "⌘ C"; cmd c; sleep 1.8                       # …and copy it
 
-mark "⌃ ⇧ V"; cliclick kd:ctrl,shift t:v ku:ctrl,shift; sleep 3.2   # history popover
-cliclick kp:esc; sleep 1
+mark "⌃ ⇧ V"; key 9; sleep 3.2                     # history popover
+plain 53; sleep 1
 
-mark "⌃ ⇧ Space"; cliclick kd:ctrl,shift kp:space ku:ctrl,shift; sleep 1.2
+mark "⌃ ⇧ Space"; key 49; sleep 1.2
 cliclick t:clip; sleep 1.8                        # the list narrows as it types
-cliclick kp:esc; sleep 0.8
+plain 53; sleep 0.8
 
 # Drag the sample image out of the page and onto the menu-bar icon. Interpolated rather than a
 # straight jump: a single move event does not read as a drag to AppKit, or to a viewer.
@@ -138,9 +163,9 @@ cliclick "${ARGS[@]}"; sleep 1.5
 
 # …and there it is. The Vault tab is reached by cycling with ⇥ — the panel has no direct-index
 # shortcut, so All → Text → Images → Vault is three presses, shown one at a time.
-mark "⌃ ⇧ Space"; cliclick kd:ctrl,shift kp:space ku:ctrl,shift; sleep 1.2
-mark "⇥ ⇥ ⇥"; cliclick kp:tab w:450 kp:tab w:450 kp:tab; sleep 3.2
-cliclick kp:esc
+mark "⌃ ⇧ Space"; key 49; sleep 1.2
+mark "⇥ ⇥ ⇥"; plain 48; sleep .45; plain 48; sleep .45; plain 48; sleep 3.2
+plain 53
 
 wait $CAPPID
 echo "captured $RAW"
@@ -158,6 +183,6 @@ mkdir -p docs
 ffmpeg -y -loglevel error -i "$RAW" -vf "$FILTER" \
   -c:v libx264 -crf 22 -preset slow -pix_fmt yuv420p -movflags +faststart -an docs/demo.mp4
 ffmpeg -y -loglevel error -i docs/demo.mp4 \
-  -vf "fps=12,scale=900:-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" docs/demo.gif
+  -vf "fps=10,scale=760:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=3" docs/demo.gif
 
 echo "wrote docs/demo.mp4 ($(du -h docs/demo.mp4 | cut -f1)) and docs/demo.gif ($(du -h docs/demo.gif | cut -f1))"
