@@ -14,6 +14,10 @@ settings:
     SWIFT_VERSION: "5.9"
     ENABLE_HARDENED_RUNTIME: YES
     CODE_SIGN_STYLE: Automatic
+    # ESTELLE DARCY AI AND AUTOMATION PRIVATE LIMITED — the only Distribution identity on this
+    # machine, and the one TestFlight needs. The other three in the keychain are personal
+    # Development certs, which cannot sign an App Store build.
+    DEVELOPMENT_TEAM: PCB9A5DV7R
 
 targets:
   Clipbin:
