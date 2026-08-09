@@ -41,6 +41,19 @@ Piping a script into a shell runs whatever is at that URL, so if you would rathe
 The cask lives in `Casks/clipbin.rb`. Cutting a release is `ZIP=1 ./build.sh`, which packages
 `Clipbin-$VERSION.zip` and prints the `sha256` to paste into the cask alongside the new `version`.
 
+## Names
+
+| Where | Name |
+|-------|------|
+| Menu bar, Finder, `CFBundleName` | Clipbin |
+| App Store listing | Clipbin: Clipboard History |
+| Bundle identifier | `com.conceptmatelabs.clipbin` |
+
+The listing name is longer because App Store Connect refused the bare word — it was already
+reserved by an unpublished record, which is invisible to the public store API. The suffix clears
+the collision without touching the bundle id, and the name field is the strongest ranking signal in
+App Store search, so the two extra words are not a consolation prize.
+
 ## Demo
 
 ![Clipbin: copying, searching the clipboard history, and dragging an image from a web page onto the menu-bar icon to save it in the Vault](docs/demo.gif)
