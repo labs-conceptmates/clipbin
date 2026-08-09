@@ -6,7 +6,7 @@ already here. Everything is drawn at SS× and downsampled, which is the whole an
 """
 import json, math, shutil, subprocess, sys, tempfile
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 S = 1024          # the icns master size; every other size is a downsample of it
 SS = 4            # supersampling factor
@@ -120,6 +120,50 @@ def write_xcassets(master, root):
     return appicon
 
 
+def write_banner(master, root, size=(1280, 640)):
+    """The repository social-preview card, also used as the page's og:image.
+
+    1280x640 is GitHub's social preview size and crops safely to Twitter/Slack's 2:1. Everything is
+    drawn from the same constants as the icon, so the banner cannot drift away from it.
+    """
+    W, H = size
+    canvas = vertical_gradient_wh(W, H, TOP, (BOTTOM[0] // 2, BOTTOM[1] // 2, BOTTOM[2] // 2))
+    canvas = canvas.convert("RGBA")
+
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([-W * .1, H * .35, W * .75, H * 1.6], fill=(120, 190, 255, 80))
+    canvas.alpha_composite(glow.filter(ImageFilter.GaussianBlur(150)))
+
+    icon = master.resize((230, 230), Image.LANCZOS)
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shadow.paste((0, 0, 0, 120), (86, 214), icon.split()[3])
+    canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(26)))
+    canvas.alpha_composite(icon, (80, 200))
+
+    d = ImageDraw.Draw(canvas)
+    font_path = "/System/Library/Fonts/Supplemental/Helvetica.ttc"
+    title = ImageFont.truetype(font_path, 96, index=1)
+    sub = ImageFont.truetype(font_path, 40, index=0)
+    small = ImageFont.truetype(font_path, 30, index=0)
+    d.text((350, 232), "Clipbin", font=title, fill=(255, 255, 255, 255))
+    d.text((356, 346), "Clipboard history for the macOS menu bar,", font=sub,
+           fill=(225, 238, 255, 235))
+    d.text((356, 396), "with a Vault for what you keep.", font=sub, fill=(225, 238, 255, 235))
+    d.text((356, 466), "Free and open source  ·  macOS 14+", font=small, fill=(170, 205, 255, 220))
+
+    out = root / "docs" / "banner.png"
+    canvas.convert("RGB").save(out, quality=95)
+    return out
+
+
+def vertical_gradient_wh(w, h, top, bottom):
+    ramp = Image.new("RGB", (1, h))
+    for y in range(h):
+        k = y / (h - 1)
+        ramp.putpixel((0, y), tuple(round(t + (b - t) * k) for t, b in zip(top, bottom)))
+    return ramp.resize((w, h), Image.BILINEAR)
+
+
 def main():
     master = render()
     root = Path(__file__).parent
@@ -135,7 +179,8 @@ def main():
         subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(out)], check=True)
     master.save(out.with_suffix(".png"))   # for a README or a store listing
     appicon = write_xcassets(master, root)
-    print(f"wrote {out}, {out.with_suffix('.png')} and {appicon}")
+    banner = write_banner(master, root)
+    print(f"wrote {out}, {out.with_suffix('.png')}, {appicon} and {banner}")
 
 
 if __name__ == "__main__":

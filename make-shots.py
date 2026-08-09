@@ -217,11 +217,18 @@ def compose(src, caption, dest):
         d.text(((W - tw) / 2, y), line, font=font, fill=(255, 255, 255, 255))
         y += 112
 
+    # Fill the band under the caption rather than sitting in the middle of it. The two captures
+    # have very different aspect ratios — a wide search panel and a tall popover — so a fixed size
+    # leaves one of them swimming in background. Scaling each to the band and centring inside it
+    # makes both read as the subject of the image.
+    band_top = y + 55
+    band_h = H - band_top - 110
+    max_w = int(W * .82)
     shot = Image.open(src).convert("RGBA")
-    max_w, max_h = int(W * .78), int(H * .52)
-    scale = min(max_w / shot.width, max_h / shot.height)
+    scale = min(max_w / shot.width, band_h / shot.height)
     shot = shot.resize((round(shot.width * scale), round(shot.height * scale)), Image.LANCZOS)
-    canvas.alpha_composite(shot, ((W - shot.width) // 2, y + 90))
+    canvas.alpha_composite(shot, ((W - shot.width) // 2,
+                                  band_top + (band_h - shot.height) // 2))
 
     canvas.convert("RGB").save(dest, quality=95)
     print(f"  wrote {dest.name}  {canvas.width}x{canvas.height}")

@@ -1,4 +1,4 @@
-<img src="Clipbin.png" width="112" align="right" alt="Clipbin icon">
+![Clipbin — clipboard history for the macOS menu bar, with a Vault for what you keep](docs/banner.png)
 
 # Clipbin — a free clipboard manager for macOS
 
