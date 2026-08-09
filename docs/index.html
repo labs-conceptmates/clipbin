@@ -71,6 +71,7 @@
   :root{
     --bg:#ffffff; --surface:#f7f9fc; --fg:#0f1419; --muted:#525c6b; --line:#e4e8ef;
     --accent:#0a6fd8; --accent-fg:#ffffff; --glow:rgba(10,132,255,.16);
+    --panel:rgba(255,255,255,.86); --panel-line:#dfe4ec; --chip:#eaeef5; --rowsel:#e4edfb;
     --shadow:0 1px 2px rgba(15,20,25,.05), 0 8px 24px rgba(15,20,25,.06);
     --shadow-lift:0 2px 4px rgba(15,20,25,.06), 0 16px 40px rgba(15,20,25,.10);
     --r:14px; --step:clamp(64px, 9vw, 104px);
@@ -79,6 +80,7 @@
     :root{
       --bg:#0b0e13; --surface:#141922; --fg:#e9edf4; --muted:#a0aab9; --line:#232b38;
       --accent:#4da3ff; --accent-fg:#04101f; --glow:rgba(77,163,255,.20);
+      --panel:rgba(28,34,45,.82); --panel-line:#2b3442; --chip:#232b38; --rowsel:#1d3454;
       --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
       --shadow-lift:0 2px 4px rgba(0,0,0,.45), 0 16px 40px rgba(0,0,0,.5);
     }
@@ -88,7 +90,10 @@
   body{margin:0;background:var(--bg);color:var(--fg);
        font:17px/1.65 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
        -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  /* padding-inline, not the `padding` shorthand: .wrap is a class and `section` is an element, so
+     the shorthand's zero block values outrank the section's padding-block and silently flatten the
+     whole page's vertical rhythm. */
+  .wrap{max-width:880px;margin:0 auto;padding-inline:24px}
   a{color:var(--accent);text-underline-offset:3px}
   a:focus-visible,button:focus-visible,summary:focus-visible,img[draggable]:focus-visible{
     outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
@@ -161,6 +166,54 @@
   footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--muted);
          font-size:14.5px;text-align:center}
 
+  /* ── Search panel, rebuilt in CSS rather than screenshotted ──
+     A screenshot of a clipboard manager is a screenshot of somebody's clipboard, and it goes stale
+     the first time the app's padding changes. This is markup: it stays sharp at any density, it
+     follows the reader's light/dark setting, and the sample rows are about Clipbin itself. */
+  .panel{max-width:560px;margin:44px auto 0;text-align:left;border-radius:18px;overflow:hidden;
+         background:var(--panel);border:1px solid var(--panel-line);box-shadow:var(--shadow-lift);
+         backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:14px}
+  .p-search{display:flex;align-items:center;gap:11px;padding:15px 17px;
+            border-bottom:1px solid var(--panel-line)}
+  .p-search svg{width:17px;height:17px;color:var(--muted);flex:none}
+  .p-caret{width:1.5px;height:17px;background:var(--accent);animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .p-ph{color:var(--muted)}
+  .p-count{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  .p-tabs{display:flex;gap:7px;padding:12px 15px;border-bottom:1px solid var(--panel-line);
+          flex-wrap:wrap}
+  .chip{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:7px;color:var(--muted);
+        background:var(--chip);white-space:nowrap}
+  .chip.on{background:var(--accent);color:var(--accent-fg)}
+  .chip b{font-weight:600;opacity:.65;margin-left:3px}
+  .p-rows{list-style:none;margin:0;padding:6px}
+  .p-rows li{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px}
+  .p-rows li.on{background:var(--rowsel)}
+  .p-ico{width:26px;height:26px;border-radius:6px;flex:none;display:grid;place-items:center;
+         background:var(--chip);color:var(--muted)}
+  .p-ico svg{width:14px;height:14px}
+  .p-ico.thumb{background:linear-gradient(150deg,#4da3ff,#154f9e)}
+  .p-txt{min-width:0}
+  .p-txt b{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+           font-size:13.5px}
+  .p-txt span{color:var(--muted);font-size:11.5px}
+  .p-act{margin-left:auto;display:flex;gap:5px;color:var(--muted);flex:none}
+  .p-act svg{width:15px;height:15px}
+  .p-foot{display:flex;gap:14px;align-items:center;padding:11px 15px;font-size:11.5px;
+          color:var(--muted);border-top:1px solid var(--panel-line);flex-wrap:wrap}
+  .p-foot em{font-style:normal;margin-left:auto}
+  .p-key{background:var(--chip);border-radius:4px;padding:1px 5px;margin-right:4px}
+  @media (max-width:520px){ .panel{font-size:13px} .p-foot em{display:none} }
+
+  /* Copy button on the install command — the one interaction a clipboard app owes its own page. */
+  .copyrow{position:relative}
+  .copyrow pre{padding-right:104px}
+  .copybtn{position:absolute;top:11px;right:11px;min-height:34px;padding:0 13px;font-size:13px;
+           font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--bg);
+           color:var(--fg);cursor:pointer;transition:border-color .2s ease,color .2s ease}
+  .copybtn:hover{border-color:var(--accent);color:var(--accent)}
+  .copybtn[data-done]{border-color:var(--accent);color:var(--accent)}
+
   /* Reveal targets start hidden only when the script that reveals them is going to run. */
   html.js [data-reveal],html.js [data-stagger]{opacity:0}
   @media (prefers-reduced-motion: reduce){
@@ -196,6 +249,60 @@
     </a>
   </div>
   <p class="meta" data-hero>macOS 14 Sonoma or later · Apple silicon and Intel · free and open source</p>
+
+  <div class="panel" data-hero role="img"
+       aria-label="The Clipbin search panel: a search field, tabs for All, Text, Images and Vault, and four clipboard entries with times and actions.">
+    <div class="p-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <span class="p-caret"></span><span class="p-ph">Search clipboard…</span>
+      <span class="p-count">4</span>
+    </div>
+    <div class="p-tabs">
+      <span class="chip on">All<b>4</b></span><span class="chip">Text<b>3</b></span>
+      <span class="chip">Images<b>1</b></span><span class="chip">Vault<b>1</b></span>
+    </div>
+    <ul class="p-rows">
+      <li class="on">
+        <span class="p-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg></span>
+        <span class="p-txt"><b>brew install --cask labs-conceptmates/tap/clipbin</b><span>2 minutes ago</span></span>
+        <span class="p-act">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+        </span>
+      </li>
+      <li>
+        <span class="p-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
+        <span class="p-txt"><b>labs-conceptmates.github.io/clipbin</b><span>14 minutes ago</span></span>
+        <span class="p-act">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+        </span>
+      </li>
+      <li>
+        <span class="p-ico thumb"></span>
+        <span class="p-txt"><b>Image · 1024 × 1024</b><span>22 minutes ago · in the Vault</span></span>
+        <span class="p-act">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+        </span>
+      </li>
+      <li>
+        <span class="p-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M9 20h6M12 4v16"/></svg></span>
+        <span class="p-txt"><b>⌃⇧Space opens the panel over whatever is on screen.</b><span>1 hour ago</span></span>
+        <span class="p-act">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+        </span>
+      </li>
+    </ul>
+    <div class="p-foot">
+      <span><span class="p-key">↑↓</span>Move</span>
+      <span><span class="p-key">⏎</span>Copy</span>
+      <span><span class="p-key">⇥</span>Category</span>
+      <span><span class="p-key">⎋</span>Close</span>
+      <em>Drag in to save · drag out to paste</em>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -270,13 +377,24 @@
 
   <section class="wrap" data-reveal>
     <h2>Install</h2>
-    <pre><code>brew install --cask labs-conceptmates/tap/clipbin</code></pre>
+    <div class="copyrow">
+      <pre><code id="curlcmd">curl -fsSL https://raw.githubusercontent.com/labs-conceptmates/clipbin/main/install.sh | bash</code></pre>
+      <button class="copybtn" type="button" data-copy="#curlcmd">Copy</button>
+    </div>
+    <p class="lede">One command, no clone. It downloads the latest release, replaces any running
+    copy, and launches it. Prefer Homebrew?</p>
+    <div class="copyrow">
+      <pre><code id="brewcmd">brew install --cask labs-conceptmates/tap/clipbin</code></pre>
+      <button class="copybtn" type="button" data-copy="#brewcmd">Copy</button>
+    </div>
     <p>Or download the latest <code>.zip</code> from
     <a href="https://github.com/labs-conceptmates/clipbin/releases/latest">Releases</a>, unzip it,
     and drag <code>Clipbin.app</code> to Applications. To build from source:</p>
     <pre><code>git clone https://github.com/labs-conceptmates/clipbin.git
 cd clipbin
 ./install.sh</code></pre>
+    <p class="meta">Run from a checkout, <code>install.sh</code> builds from source instead of
+    downloading — you install exactly what you are looking at.</p>
   </section>
 
   <section class="wrap" data-reveal>
@@ -361,6 +479,27 @@ cd clipbin
   <a href="https://github.com/labs-conceptmates/clipbin">Source</a> ·
   <a href="llms.txt">llms.txt</a></p>
 </footer>
+
+<script>
+  // Plain script, not the module below: this is the one interaction on the page that has to work
+  // even when the animation bundle does not load. navigator.clipboard needs a secure context, so
+  // file:// and any http host fall back to the old selection trick.
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const text = document.querySelector(btn.dataset.copy).textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = Object.assign(document.createElement('textarea'),
+                                 { value: text, style: 'position:fixed;opacity:0' });
+        document.body.append(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+      }
+      btn.textContent = 'Copied'; btn.dataset.done = '';
+      setTimeout(() => { btn.textContent = 'Copy'; delete btn.dataset.done; }, 1600);
+    });
+  });
+</script>
 
 <script type="module">
   // Motion (motion.dev, the Framer Motion successor) vendored beside this file — no CDN, no build

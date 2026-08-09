@@ -21,13 +21,22 @@ Extracted from the clipboard half of Backdrop/LoopWall and turned into its own a
 ## Install
 
 ```sh
-brew install --cask labs-conceptmates/tap/clipbin   # once the tap exists
-./install.sh                                       # or build from source into /Applications
+curl -fsSL https://raw.githubusercontent.com/labs-conceptmates/clipbin/main/install.sh | bash
 ```
 
-`install.sh` builds if there is no bundle yet, quits a running copy — there is no Dock icon to
-quit from — replaces `/Applications/Clipbin.app`, and launches it. `DEST=~/Applications
-./install.sh` installs for one user without a password prompt.
+Or with Homebrew, once the tap exists:
+
+```sh
+brew install --cask labs-conceptmates/tap/clipbin
+```
+
+One script covers both ways in. Piped from `curl` it downloads the latest release; run from a
+checkout it builds from source first, so you install what you are looking at. Either way it quits
+a running copy — there is no Dock icon to quit from — replaces `/Applications/Clipbin.app`, and
+launches it. `DEST=~/Applications ./install.sh` installs for one user without a password prompt.
+
+Piping a script into a shell runs whatever is at that URL, so if you would rather read it first:
+`curl -fsSL .../install.sh -o install.sh`, read it, then `bash install.sh`.
 
 The cask lives in `Casks/clipbin.rb`. Cutting a release is `ZIP=1 ./build.sh`, which packages
 `Clipbin-$VERSION.zip` and prints the `sha256` to paste into the cask alongside the new `version`.
@@ -76,7 +85,6 @@ ZIP=1 ./build.sh        # also package Clipbin-$VERSION.zip and print its sha256
 ./test.sh               # builds, then runs the pure-logic self-test
 python3 make-icon.py    # redraw Clipbin.icns/.png — build.sh copies the .icns into the bundle
 ./install.sh            # build if needed, then install into /Applications and launch
-./record-demo.sh        # re-record docs/demo.mp4 + .gif (needs cliclick, ffmpeg, two TCC grants)
 open Clipbin.app
 ```
 

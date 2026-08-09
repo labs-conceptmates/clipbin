@@ -4,7 +4,7 @@
 Vector-ish by hand rather than an .svg because macOS ships no SVG rasteriser and Pillow is
 already here. Everything is drawn at SS× and downsampled, which is the whole antialiasing story.
 """
-import math, shutil, subprocess, sys, tempfile
+import json, math, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -95,23 +95,47 @@ def render():
     return canvas.resize((S, S), Image.LANCZOS)
 
 
+SIZES = [(pt, scale) for pt in (16, 32, 128, 256, 512) for scale in (1, 2)]
+
+
+def write_xcassets(master, root):
+    """The App Store path needs the icon in an asset catalog.
+
+    A loose CFBundleIconFile is enough for Finder and for build.sh's direct-download bundle, but
+    App Store Connect rejects a macOS upload whose icon did not come from a compiled catalog. Same
+    ten PNGs, second container.
+    """
+    appicon = root / "Clipbin.xcassets" / "AppIcon.appiconset"
+    appicon.mkdir(parents=True, exist_ok=True)
+    images = []
+    for pt, scale in SIZES:
+        name = f"icon_{pt}x{pt}{'' if scale == 1 else '@2x'}.png"
+        master.resize((pt * scale, pt * scale), Image.LANCZOS).save(appicon / name)
+        images.append({"size": f"{pt}x{pt}", "idiom": "mac", "filename": name,
+                       "scale": f"{scale}x"})
+    (appicon / "Contents.json").write_text(json.dumps(
+        {"images": images, "info": {"version": 1, "author": "make-icon.py"}}, indent=2) + "\n")
+    (root / "Clipbin.xcassets" / "Contents.json").write_text(json.dumps(
+        {"info": {"version": 1, "author": "make-icon.py"}}, indent=2) + "\n")
+    return appicon
+
+
 def main():
     master = render()
-    out = Path(__file__).parent / "Clipbin.icns"
+    root = Path(__file__).parent
+    out = root / "Clipbin.icns"
     with tempfile.TemporaryDirectory() as tmp:
         iconset = Path(tmp) / "Clipbin.iconset"
         iconset.mkdir()
-        for pt in (16, 32, 128, 256, 512):
-            for scale in (1, 2):
-                px = pt * scale
-                suffix = "" if scale == 1 else "@2x"
-                master.resize((px, px), Image.LANCZOS).save(
-                    iconset / f"icon_{pt}x{pt}{suffix}.png")
+        for pt, scale in SIZES:
+            master.resize((pt * scale, pt * scale), Image.LANCZOS).save(
+                iconset / f"icon_{pt}x{pt}{'' if scale == 1 else '@2x'}.png")
         if shutil.which("iconutil") is None:
             sys.exit("iconutil not found — this only runs on macOS")
         subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(out)], check=True)
     master.save(out.with_suffix(".png"))   # for a README or a store listing
-    print(f"wrote {out} and {out.with_suffix('.png')}")
+    appicon = write_xcassets(master, root)
+    print(f"wrote {out}, {out.with_suffix('.png')} and {appicon}")
 
 
 if __name__ == "__main__":

@@ -9,3 +9,4 @@ DerivedData/
 .DS_Store
 Clipbin-*.zip
 __pycache__/
+Clipbin.xcodeproj/

@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Clipbin}",
+            "name": "Debug Clipbin",
+            "target": "Clipbin",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug Clipbin"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Clipbin}",
+            "name": "Release Clipbin",
+            "target": "Clipbin",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release Clipbin"
+        }
+    ]
+}
