@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Clipbin</title>
+<meta name="description" content="Clipbin's privacy policy. Clipbin has no network code, collects nothing, and never records copies your password manager marks as concealed.">
+<link rel="canonical" href="https://labs-conceptmates.github.io/clipbin/privacy.html">
+<link rel="icon" href="clipbin-512.png" type="image/png">
+<style>
+  :root{ --bg:#fff; --fg:#0f1419; --muted:#525c6b; --line:#e4e8ef; --accent:#0a6fd8; --surface:#f7f9fc }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b0e13; --fg:#e9edf4; --muted:#a0aab9; --line:#232b38; --accent:#4da3ff; --surface:#141922 }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:17px/1.7 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:72px 24px 96px}
+  a{color:var(--accent)}
+  h1{font-size:clamp(32px,5vw,42px);letter-spacing:-.03em;line-height:1.1;margin:0 0 10px}
+  h2{font-size:21px;letter-spacing:-.015em;margin:44px 0 10px}
+  p{margin:0 0 15px;max-width:66ch}
+  .date{color:var(--muted);margin:0 0 8px;font-size:15px}
+  .lead{font-size:19px;color:var(--muted)}
+  .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;
+       margin:26px 0}
+  .box p:last-child{margin:0}
+  ul{margin:0 0 15px;padding-left:22px;max-width:66ch}
+  li{margin-bottom:8px}
+  footer{border-top:1px solid var(--line);margin-top:56px;padding-top:24px;color:var(--muted);
+         font-size:14.5px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="date">Last updated 9 August 2026</p>
+  <h1>Privacy Policy</h1>
+  <p class="lead">Clipbin collects nothing, transmits nothing, and has no servers. This page is
+  short because there is very little to say.</p>
+
+  <div class="box">
+    <p><strong>Clipbin contains no networking code.</strong> It cannot send your clipboard, or
+    anything else, anywhere — there is no account, no sync, no analytics, no crash reporting and no
+    third-party SDK in the app.</p>
+  </div>
+
+  <h2>What Clipbin stores, and where</h2>
+  <p>Everything Clipbin keeps stays on your Mac, inside the app's own sandbox container:</p>
+  <ul>
+    <li><strong>Clipboard history</strong> — the last 20 to 200 items you copied, your choice. This
+    is erased every time Clipbin launches. Copied images are written to a cache folder and deleted
+    with the rest.</li>
+    <li><strong>The Vault</strong> — only the items you deliberately keep, by bookmarking a row or
+    dragging something onto the menu-bar icon. These persist until you delete them.</li>
+    <li><strong>Settings</strong> — your keyboard shortcuts, the history size and three toggles,
+    stored in the standard macOS preferences for the app.</li>
+  </ul>
+  <p>Deleting Clipbin removes all of it.</p>
+
+  <h2>What Clipbin deliberately does not record</h2>
+  <p>Clipbin honours the <a href="http://nspasteboard.org">nspasteboard.org</a> convention. When a
+  password manager marks a copy as concealed, Clipbin skips it before anything is written to memory
+  or to disk. That behaviour is on by default. You can turn it off in Settings if you need to, and
+  nothing else about the app changes when you do.</p>
+
+  <h2>Spotlight</h2>
+  <p>Clipbin can optionally add your Vault items to the macOS Spotlight index, so ⌘Space finds a
+  saved snippet. This is off unless you turn it on, it never includes the clipboard history, and
+  the index is a local macOS system index — it is not sent anywhere.</p>
+
+  <h2>Children</h2>
+  <p>Clipbin is a general-purpose utility and is not directed at children. Since it collects no
+  data at all, it collects no data from children.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy ever changes, the new version will be published on this page with a new date
+  above. The source that backs every claim here is public at
+  <a href="https://github.com/labs-conceptmates/clipbin">github.com/labs-conceptmates/clipbin</a> —
+  you can verify the absence of networking code yourself.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy, or about Clipbin generally, can be raised as an issue at
+  <a href="https://github.com/labs-conceptmates/clipbin/issues">github.com/labs-conceptmates/clipbin/issues</a>.</p>
+
+  <footer>
+    <p>Clipbin — a <a href="https://github.com/labs-conceptmates">Conceptmates Labs</a> project.
+    <a href="./">Home</a></p>
+  </footer>
+</main>
+</body>
+</html>
