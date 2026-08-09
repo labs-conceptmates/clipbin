@@ -1,0 +1,27 @@
+# Every AI crawler that cites sources is allowed: blocking them removes the citation, not just the
+# training. CCBot is the exception — it is training-only, so it gets nothing back.
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Disallow: /
+
+Sitemap: https://labs-conceptmates.github.io/clipbin/sitemap.xml

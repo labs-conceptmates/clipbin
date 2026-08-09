@@ -1,0 +1,58 @@
+# xcodegen spec — `xcodegen generate` rebuilds Clipbin.xcodeproj from this file.
+# build.sh stays the direct-download path; this target is the signed/archivable one.
+name: Clipbin
+options:
+  bundleIdPrefix: com.conceptmatelabs
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Clipbin:
+    type: application
+    platform: macOS
+    sources:
+      # One entry per architectural folder — a new file inside one is picked up by the next
+      # `xcodegen generate` without editing this list.
+      - Sources/App
+      - Sources/Clipboard
+      - Sources/UI
+      - Sources/Diagnostics
+      # A loose .icns rather than an asset catalog: make-icon.py already emits exactly the ten
+      # sizes iconutil wants, and a catalog would only re-slice the same PNGs.
+      - path: Clipbin.icns
+        buildPhase: resources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleName: Clipbin
+        CFBundleDisplayName: Clipbin
+        CFBundlePackageType: APPL
+        CFBundleIconFile: Clipbin
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.productivity
+        LSUIElement: true               # menu bar only, no Dock icon
+        LSMinimumSystemVersion: "14.0"
+        NSHumanReadableCopyright: "Copyright © 2026"
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: Clipbin.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true   # files dropped into the Vault
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.conceptmatelabs.clipbin
+        PRODUCT_NAME: Clipbin
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        INFOPLIST_FILE: Info.plist
+        COMBINE_HIDPI_IMAGES: YES

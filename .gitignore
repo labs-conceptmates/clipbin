@@ -1,0 +1,11 @@
+Clipbin.app/
+*.dmg
+Clipbin.iconset/
+.build/
+.swiftpm/
+Clipbin.xcodeproj/xcuserdata/
+Clipbin.xcodeproj/project.xcworkspace/xcuserdata/
+DerivedData/
+.DS_Store
+Clipbin-*.zip
+__pycache__/
