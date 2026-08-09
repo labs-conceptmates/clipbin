@@ -11,3 +11,5 @@ Clipbin-*.zip
 __pycache__/
 Clipbin.xcodeproj/
 shots/raw/
+shots/upload/
+.asc/
