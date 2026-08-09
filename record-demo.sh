@@ -29,7 +29,8 @@ DURATION=26                                   # seconds of capture; the take is 
 APPSUP="$HOME/Library/Application Support/Clipbin"
 RAW=$(mktemp -d)/take.mov
 MARKERS=$(mktemp)
-PAGE="file://$PWD/docs/demo.html"
+PORT=8765
+PAGE="http://localhost:$PORT/demo.html"
 FONT="/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
 
 need() { command -v "$1" >/dev/null || { echo "missing $1 — $2" >&2; exit 1; }; }
@@ -43,6 +44,9 @@ mark() { printf '%s\t%s\n' "$(echo "$(now) - $START" | bc)" "$1" >> "$MARKERS"; 
 DESKTOP_WAS=$(defaults read com.apple.finder CreateDesktop 2>/dev/null || echo 1)
 STASH=""
 restore() {
+  # Every line here must be non-fatal: this is a trap under `set -e`, and a false test would
+  # abort the restore before the Vault gets moved back.
+  if [ -n "${SERVER:-}" ]; then kill "$SERVER" 2>/dev/null || true; fi
   defaults write com.apple.finder CreateDesktop -bool "$([ "$DESKTOP_WAS" = 0 ] && echo false || echo true)"
   killall Finder 2>/dev/null || true
   if [ -n "$STASH" ] && [ -d "$STASH" ]; then
@@ -78,8 +82,13 @@ if [ "${NEW_SPACE:-1}" = 1 ] && [ -z "${CALIBRATE:-}" ]; then
   cliclick "m:$((SW - 120)),40" w:400 "c:$((SW - 46)),40"; sleep 1.5
 fi
 
-# A new window rather than `open -a Safari`, which reuses an existing tab and silently drops the
-# URL. It also keeps the tab count at one, which is what makes TOOLBAR a constant.
+# Served over http rather than opened as file://, because Safari puts a modal "Confirm the file to
+# load" sheet in front of any AppleScript navigation to a local file — which would freeze the take
+# behind a dialog. A new window rather than `open -a Safari`, which reuses an existing tab and
+# silently drops the URL; it also keeps the tab count at one, which is what makes TOOLBAR a constant.
+python3 -m http.server "$PORT" --directory docs >/dev/null 2>&1 &
+SERVER=$!
+sleep 1
 osascript -e 'tell application "Safari" to activate' \
           -e "tell application \"Safari\" to make new document with properties {URL:\"$PAGE\"}" \
           -e "tell application \"Safari\" to set bounds of front window to {$WIN_X, $WIN_Y, $((WIN_X+WIN_W)), $((WIN_Y+WIN_H))}"
@@ -137,8 +146,6 @@ wait $CAPPID
 echo "captured $RAW"
 
 # ── Encode. The keycaps come from $MARKERS, one drawtext per mark, each on screen for 1.8s.
-read -r VW VH <<<"$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height \
-                     -of csv=p=0:s=' ' "$RAW")"
 OUT_W=1440
 FILTER="scale=$OUT_W:-2"
 while IFS=$'\t' read -r t label; do
