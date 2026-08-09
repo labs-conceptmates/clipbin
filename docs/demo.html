@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Clipbin</title>
+<!--
+  The page record-demo.sh films. Everything the script has to hit is absolutely positioned and the
+  body never scrolls, so a target's screen coordinate is window origin + toolbar + a constant —
+  no dependence on font metrics, zoom, or where the page happened to be scrolled to. Keep the two
+  `top:` values below in sync with TEXT_Y and DRAG_IMG_Y in record-demo.sh.
+-->
+<style>
+  :root{ --bg:#0e1116; --fg:#e8ecf3; --muted:#98a2b3; --line:#232a35; --card:#151a22; --accent:#4da3ff; }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#fff; --fg:#12151c; --muted:#5b6472; --line:#e3e7ee; --card:#f7f9fc; --accent:#0a84ff; }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:16px/1.65 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .brand{position:absolute;top:44px;left:0;right:0;text-align:center}
+  .brand img{width:72px;height:72px;vertical-align:middle}
+  .brand h1{display:inline-block;font-size:40px;letter-spacing:-.03em;margin:0 0 0 14px;
+            vertical-align:middle}
+  /* target 1 — triple-clicked and copied. top:160 puts the first line at ~176. */
+  .para{position:absolute;top:160px;left:150px;width:880px;font-size:19px;line-height:1.7;
+        color:var(--fg)}
+  /* target 2 — dragged onto the menu-bar icon. Centre of the image sits at ~430. */
+  .shot{position:absolute;top:355px;left:0;right:0;text-align:center}
+  .shot img{width:150px;height:150px;cursor:grab;border-radius:22px}
+  .shot p{color:var(--muted);font-size:15px;margin:18px 0 0}
+  .foot{position:absolute;bottom:38px;left:0;right:0;text-align:center;color:var(--muted);
+        font-size:14px}
+  .foot b{color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+  <div class="brand"><img src="clipbin.png" alt="Clipbin icon"><h1>Clipbin</h1></div>
+
+  <p class="para">macOS remembers exactly one thing you copied. Clipbin remembers the last two
+  hundred, keeps them in the menu bar, and lets you search them without leaving the app you are in.</p>
+
+  <div class="shot">
+    <img src="clipbin-512.png" alt="Draggable sample image" draggable="true">
+    <p>Drag this image onto the menu-bar icon to keep it in the Vault.</p>
+  </div>
+
+  <p class="foot"><b>labs-conceptmates.github.io/clipbin</b></p>
+</body>
+</html>

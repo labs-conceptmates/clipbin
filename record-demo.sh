@@ -15,18 +15,21 @@ cd "$(dirname "$0")"
 
 # ── Geometry. These are the numbers to change if a take misses; CALIBRATE=1 shows you where they
 # land without recording anything. Safari's toolbar height is the one that moves between setups.
+# The offsets below are the `top:` values in docs/demo.html, which is absolutely positioned and
+# never scrolls — so these cannot drift with font metrics or scroll position. TOOLBAR is the only
+# measured number: 78 with Safari's tab bar showing, ~50 without. CALIBRATE=1 checks it.
 WIN_X=120; WIN_Y=90; WIN_W=1180; WIN_H=820   # Safari window, in points
-TOOLBAR=88                                    # page origin below the window top
-DRAG_IMG_X=$((WIN_X + WIN_W / 2))             # the sample image inside the "Try the drag" card
-DRAG_IMG_Y=$((WIN_Y + TOOLBAR + 250))
-TEXT_X=$((WIN_X + WIN_W / 2))                 # the paragraph that gets triple-clicked and copied
-TEXT_Y=$((WIN_Y + TOOLBAR + 470))
+TOOLBAR=78                                    # page origin below the window top
+DRAG_IMG_X=$((WIN_X + WIN_W / 2))             # centre of the draggable image, .shot in demo.html
+DRAG_IMG_Y=$((WIN_Y + TOOLBAR + 430))
+TEXT_X=$((WIN_X + WIN_W / 2))                 # first line of .para, triple-clicked and copied
+TEXT_Y=$((WIN_Y + TOOLBAR + 176))
 DURATION=26                                   # seconds of capture; the take is ~23
 
 APPSUP="$HOME/Library/Application Support/Clipbin"
 RAW=$(mktemp -d)/take.mov
 MARKERS=$(mktemp)
-PAGE="file://$PWD/docs/index.html#drag"
+PAGE="file://$PWD/docs/demo.html"
 FONT="/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
 
 need() { command -v "$1" >/dev/null || { echo "missing $1 — $2" >&2; exit 1; }; }
@@ -51,29 +54,36 @@ restore() {
 }
 trap restore EXIT
 
-echo "staging a clean desktop…"
-defaults write com.apple.finder CreateDesktop -bool false && killall Finder 2>/dev/null || true
-osascript -e 'quit app "Clipbin"' 2>/dev/null || true
-sleep 1
-if [ -d "$APPSUP" ]; then
-  STASH="$APPSUP.recording-stash"
-  rm -rf "$STASH"; mv "$APPSUP" "$STASH"      # a demo with someone's real clipboard in it is a leak
+# Calibration only checks whether three coordinates land on the right pixels. It must not touch
+# the desktop, the Spaces, or anyone's clipboard data to do that.
+if [ -z "${CALIBRATE:-}" ]; then
+  echo "staging a clean desktop…"
+  defaults write com.apple.finder CreateDesktop -bool false && killall Finder 2>/dev/null || true
+  osascript -e 'quit app "Clipbin"' 2>/dev/null || true
+  sleep 1
+  if [ -d "$APPSUP" ]; then
+    STASH="$APPSUP.recording-stash"
+    rm -rf "$STASH"; mv "$APPSUP" "$STASH"    # a demo with someone's real clipboard in it is a leak
+  fi
+  printf '' | pbcopy                           # and the live pasteboard is part of that
 fi
-printf '' | pbcopy                             # and the live pasteboard is part of that
 
 # A brand-new Space, so nothing from the current desktop is in frame. Done before the recorder
 # starts, so a missed click costs a retry rather than a ruined take. The "+" only appears once the
 # pointer is over the Spaces bar, hence the move-then-click.
-if [ "${NEW_SPACE:-1}" = 1 ]; then
+if [ "${NEW_SPACE:-1}" = 1 ] && [ -z "${CALIBRATE:-}" ]; then
   read -r SW SH <<<"$(osascript -e 'tell application "Finder" to get bounds of window of desktop' \
                       | awk -F', ' '{print $3, $4}')"
   osascript -e 'tell application "Mission Control" to launch'; sleep 1.2
   cliclick "m:$((SW - 120)),40" w:400 "c:$((SW - 46)),40"; sleep 1.5
 fi
 
-open -a Safari "$PAGE"; sleep 2.5
-osascript -e "tell application \"Safari\" to set bounds of front window to {$WIN_X, $WIN_Y, $((WIN_X+WIN_W)), $((WIN_Y+WIN_H))}"
-osascript -e 'tell application "Safari" to activate'; sleep 1
+# A new window rather than `open -a Safari`, which reuses an existing tab and silently drops the
+# URL. It also keeps the tab count at one, which is what makes TOOLBAR a constant.
+osascript -e 'tell application "Safari" to activate' \
+          -e "tell application \"Safari\" to make new document with properties {URL:\"$PAGE\"}" \
+          -e "tell application \"Safari\" to set bounds of front window to {$WIN_X, $WIN_Y, $((WIN_X+WIN_W)), $((WIN_Y+WIN_H))}"
+sleep 2.5
 open -g Clipbin.app 2>/dev/null || open -g /Applications/Clipbin.app; sleep 2
 
 # The status item is wherever the menu bar happens to put it, so ask rather than guess.
